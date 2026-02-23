@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart City Transport Ontology Explorer</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                        <path d="M2 12h20"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Smart City Transport</h1>
+                    <p class="subtitle">Semantic Web Ontology Explorer</p>
+                </div>
+            </div>
+            <div class="badge">SPARQL Endpoint Active</div>
+        </header>
+
+        <main>
+            <section class="query-section glass-panel">
+                <div class="section-header">
+                    <h2>Select Competency Question</h2>
+                    <span class="tooltip-icon" title="Choose a predefined query or write your own below">?</span>
+                </div>
+                
+                <div class="input-group">
+                    <select id="query-select" class="query-dropdown">
+                        <option value="" disabled selected>-- Select a predefined query --</option>
+                        <option value="cq1">CQ1: Stops served by Route 42</option>
+                        <option value="cq2">CQ2: Routes passing through Central Station and Westfield</option>
+                        <option value="cq3">CQ3: Active vehicles and their assigned routes</option>
+                        <option value="cq4">CQ4: Full schedule for Route 42 at Central Station</option>
+                        <option value="cq5">CQ5: Routes affected by an active disruption</option>
+                        <option value="cq6">CQ6: Passengers affected by active disruptions</option>
+                        <option value="bq1">Bonus Q1: Alternative routes for disrupted routes</option>
+                        <option value="bq2">Bonus Q2: Stops in Zone A and their serving routes</option>
+                        <option value="bq3">Bonus Q3: High-capacity vehicles (>100)</option>
+                        <option value="custom">Custom Query...</option>
+                    </select>
+                </div>
+
+                <div class="editor-container">
+                    <textarea id="sparql-editor" placeholder="Enter SPARQL query here..." spellcheck="false">PREFIX sct: <http://www.semanticweb.org/smartcity/transport#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT * WHERE {
+  ?s ?p ?o
+} LIMIT 10</textarea>
+                </div>
+
+                <div class="actions">
+                    <button id="run-btn" class="primary-btn">
+                        <span class="btn-text">Execute SPARQL Query</span>
+                        <div class="spinner hidden"></div>
+                    </button>
+                    <button id="clear-btn" class="secondary-btn">Clear</button>
+                </div>
+                
+                <div id="error-message" class="error hidden"></div>
+            </section>
+
+            <section class="results-section glass-panel">
+                <div class="section-header">
+                    <h2>Query Results</h2>
+                    <span id="results-count" class="badge secondary hidden">0 records</span>
+                </div>
+                
+                <div class="table-container">
+                    <table id="results-table">
+                        <thead>
+                            <tr id="table-head">
+                                <!-- Headers will be generated dynamically -->
+                                <th>Ready to query</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Rows will be generated dynamically -->
+                            <tr>
+                                <td class="empty-state">Execute a query to see results here</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>Semantic Web and Ontology Engineering Assignment Framework</p>
+        </footer>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>

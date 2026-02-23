@@ -1,0 +1,272 @@
+# =============================================================================
+#  Smart City Public Transportation Ontology – SPARQL Queries
+#  Ontology: http://www.semanticweb.org/smartcity/transport#
+#  Author  : Student – Semantic Web and Ontology Engineering
+#  Date    : 2026-02-23
+# =============================================================================
+#
+#  HOW TO RUN
+#  ----------
+#  Option A – Apache Jena Fuseki
+#    1. Load smart_city_transport.owl into a Fuseki dataset.
+#    2. Navigate to http://localhost:3030 → Query panel.
+#    3. Paste any query block below and click "Run Query".
+#
+#  Option B – Protégé SPARQL Plugin
+#    1. Open smart_city_transport.owl in Protégé.
+#    2. Open the SPARQL Query tab.
+#    3. Paste and execute each query.
+#
+#  Option C – Command-line with Apache Jena (arq)
+#    arq --data smart_city_transport.owl --query sparql_queries.rq
+# =============================================================================
+
+PREFIX sct: <http://www.semanticweb.org/smartcity/transport#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+
+# =============================================================================
+#  COMPETENCY QUESTION 1
+#  "Which stops are served by a given route?"
+#  Example: Route 42 (City Centre to Airport Express)
+# =============================================================================
+
+# CQ1 – Stops served by Route 42
+SELECT ?stopName ?stopCode ?zoneName
+WHERE {
+    sct:Route_42  sct:hasStop     ?stop .
+    ?stop         sct:stopName    ?stopName .
+    ?stop         sct:stopCode    ?stopCode .
+    OPTIONAL {
+        ?stop     sct:inZone      ?zone .
+        ?zone     sct:zoneName    ?zoneName .
+    }
+}
+ORDER BY ?stopCode
+
+# Expected results:
+#   Central Station   | CTR-01 | Zone A – City Centre
+#   Westfield ...     | WST-04 | Zone B – Inner Suburbs
+#   Airport Terminal  | APT-05 | Zone C – Outer Suburbs
+
+
+# =============================================================================
+#  COMPETENCY QUESTION 2
+#  "Which routes connect Stop A to Stop B?"
+#  Example: Which routes serve BOTH Central Station AND Westfield?
+# =============================================================================
+
+# CQ2 – Routes passing through both Central Station and Westfield
+SELECT ?routeNumber ?routeName ?transportMode
+WHERE {
+    ?route  rdf:type          sct:Route .
+    ?route  sct:hasStop       sct:Stop_Central .
+    ?route  sct:hasStop       sct:Stop_Westfield .
+    ?route  sct:routeNumber   ?routeNumber .
+    ?route  sct:routeName     ?routeName .
+    ?route  sct:transportMode ?transportMode .
+}
+ORDER BY ?routeNumber
+
+# Expected results:
+#   42  | City Centre to Airport Express | Bus
+#   M1  | Metro Line 1 – East–West       | Metro
+
+
+# =============================================================================
+#  COMPETENCY QUESTION 3
+#  "Which vehicles are currently assigned to a route?"
+#  Returns all active vehicles grouped by the route they operate on.
+# =============================================================================
+
+# CQ3 – Active vehicles and their assigned routes
+SELECT ?routeNumber ?routeName ?vehicleID ?vehicleType ?capacity
+WHERE {
+    ?route    rdf:type          sct:Route .
+    ?route    sct:routeNumber   ?routeNumber .
+    ?route    sct:routeName     ?routeName .
+    ?route    sct:operatedBy    ?vehicle .
+    ?vehicle  sct:vehicleID     ?vehicleID .
+    ?vehicle  sct:capacity      ?capacity .
+    ?vehicle  sct:isActive      ?active .
+    FILTER(?active = true)
+    BIND(
+        IF(EXISTS { ?vehicle rdf:type sct:Bus   }, "Bus",
+        IF(EXISTS { ?vehicle rdf:type sct:Train }, "Train", "Unknown"))
+        AS ?vehicleType
+    )
+}
+ORDER BY ?routeNumber ?vehicleID
+
+# Expected results (active vehicles only):
+#   7  | North–South Cross-City  | BUS-202 | Bus   | 75
+#   15 | University Circular     | BUS-303 | Bus   | 50
+#   42 | City Centre to Airport  | BUS-101 | Bus   | 75
+#   M1 | Metro Line 1            | TRN-501 | Train | 300
+
+
+# =============================================================================
+#  COMPETENCY QUESTION 4
+#  "What is the schedule for Route 42 at Central Station?"
+# =============================================================================
+
+# CQ4 – Full schedule for Route 42 at Central Station
+SELECT ?serviceDay ?departureTime ?arrivalTime
+WHERE {
+    ?sched  rdf:type           sct:Schedule .
+    ?sched  sct:isScheduleFor  sct:Route_42 .
+    ?sched  sct:atStop         sct:Stop_Central .
+    ?sched  sct:departureTime  ?departureTime .
+    ?sched  sct:arrivalTime    ?arrivalTime .
+    ?sched  sct:serviceDay     ?serviceDay .
+}
+ORDER BY ?serviceDay ?departureTime
+
+# Expected results:
+#   Weekday | 08:00:00 | 08:00:00
+
+
+# =============================================================================
+#  COMPETENCY QUESTION 4b
+#  "List the full timetable for ALL routes at ALL stops"
+# =============================================================================
+
+# CQ4b – Complete timetable across all routes and stops
+SELECT ?routeNumber ?stopName ?serviceDay ?departureTime ?arrivalTime
+WHERE {
+    ?sched  rdf:type           sct:Schedule .
+    ?sched  sct:isScheduleFor  ?route .
+    ?sched  sct:atStop         ?stop .
+    ?sched  sct:departureTime  ?departureTime .
+    ?sched  sct:arrivalTime    ?arrivalTime .
+    ?sched  sct:serviceDay     ?serviceDay .
+    ?route  sct:routeNumber    ?routeNumber .
+    ?stop   sct:stopName       ?stopName .
+}
+ORDER BY ?routeNumber ?departureTime
+
+
+# =============================================================================
+#  COMPETENCY QUESTION 5
+#  "Which routes are affected by an active disruption?"
+# =============================================================================
+
+# CQ5 – Routes affected by currently active disruptions
+SELECT ?routeNumber ?routeName ?disruptionType ?startTime
+WHERE {
+    ?disruption  rdf:type                  sct:Disruption .
+    ?disruption  sct:isActive_disruption   ?active .
+    ?disruption  sct:affectsRoute          ?route .
+    ?disruption  sct:disruptionType        ?disruptionType .
+    ?disruption  sct:startTime             ?startTime .
+    ?route       sct:routeNumber           ?routeNumber .
+    ?route       sct:routeName             ?routeName .
+    FILTER(?active = true)
+}
+ORDER BY ?startTime
+
+# Expected results:
+#   M1 | Metro Line 1 – East–West | Technical Fault | 2026-02-23T06:30:00
+
+
+# =============================================================================
+#  COMPETENCY QUESTION 6
+#  "Which passengers have a journey passing through a disrupted stop?"
+# =============================================================================
+
+# CQ6 – Passengers affected by active disruptions (journey passes through disrupted stop)
+SELECT DISTINCT ?passengerName ?cardID ?routeNumber ?stopName ?disruptionType
+WHERE {
+    # Find active disruptions and the stops they affect
+    ?disruption  rdf:type                 sct:Disruption .
+    ?disruption  sct:isActive_disruption  ?active .
+    ?disruption  sct:affectsStop          ?disruptedStop .
+    ?disruption  sct:disruptionType       ?disruptionType .
+    FILTER(?active = true)
+
+    # Find passengers whose route includes the disrupted stop
+    ?passenger   rdf:type           sct:Passenger .
+    ?passenger   sct:hasJourneyOn   ?route .
+    ?passenger   sct:passengerName  ?passengerName .
+    ?passenger   sct:cardID         ?cardID .
+
+    ?route       sct:hasStop        ?disruptedStop .
+    ?route       sct:routeNumber    ?routeNumber .
+    ?disruptedStop sct:stopName     ?stopName .
+}
+ORDER BY ?passengerName
+
+# Expected results:
+#   Alice Johnson | CARD-0001 | 42  | Central Station | Technical Fault
+#   Bob Smith     | CARD-0002 | M1  | Central Station | Technical Fault
+#   Carol Davis   | CARD-0003 | 7   | Central Station | Technical Fault
+#   Eve Martinez  | CARD-0005 | M1  | Central Station | Technical Fault
+
+
+# =============================================================================
+#  BONUS QUERY 1
+#  "For a disrupted route, what alternative routes exist?"
+# =============================================================================
+
+# BQ1 – Find alternative routes for routes currently disrupted
+SELECT DISTINCT ?disruptedRouteNo ?altRouteNo ?altRouteName ?altMode
+WHERE {
+    ?disruption  rdf:type                 sct:Disruption .
+    ?disruption  sct:isActive_disruption  ?active .
+    ?disruption  sct:affectsRoute         ?disruptedRoute .
+    FILTER(?active = true)
+
+    ?disruptedRoute  sct:routeNumber         ?disruptedRouteNo .
+    ?disruptedRoute  sct:hasAlternativeRoute  ?altRoute .
+    ?altRoute        sct:routeNumber          ?altRouteNo .
+    ?altRoute        sct:routeName            ?altRouteName .
+    ?altRoute        sct:transportMode        ?altMode .
+}
+
+# Expected results:
+#   M1 | 42 | City Centre to Airport Express | Bus
+
+
+# =============================================================================
+#  BONUS QUERY 2
+#  "List all stops in Zone A with the routes that serve them"
+# =============================================================================
+
+# BQ2 – Stops and their serving routes filtered by zone
+SELECT ?stopName ?stopCode ?routeNumber ?routeName
+WHERE {
+    ?stop   rdf:type       sct:TransportStop .
+    ?stop   sct:stopName   ?stopName .
+    ?stop   sct:stopCode   ?stopCode .
+    ?stop   sct:inZone     sct:Zone_A .
+    ?route  sct:hasStop    ?stop .
+    ?route  sct:routeNumber ?routeNumber .
+    ?route  sct:routeName   ?routeName .
+}
+ORDER BY ?stopName ?routeNumber
+
+
+# =============================================================================
+#  BONUS QUERY 3
+#  "Which vehicles have capacity greater than 100 (high-capacity vehicles)?"
+# =============================================================================
+
+# BQ3 – High-capacity vehicles and their routes
+SELECT ?vehicleID ?capacity ?routeNumber ?routeName
+WHERE {
+    ?vehicle  rdf:type        sct:Vehicle .
+    ?vehicle  sct:vehicleID   ?vehicleID .
+    ?vehicle  sct:capacity    ?capacity .
+    ?vehicle  sct:operatesOn  ?route .
+    ?route    sct:routeNumber ?routeNumber .
+    ?route    sct:routeName   ?routeName .
+    FILTER(?capacity > 100)
+}
+ORDER BY DESC(?capacity)
+
+# Expected results:
+#   TRN-501 | 300 | M1 | Metro Line 1 – East–West
+#   TRN-502 | 300 | M1 | Metro Line 1 – East–West

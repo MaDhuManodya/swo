@@ -1,0 +1,668 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://www.semanticweb.org/smartcity/transport#"
+     xml:base="http://www.semanticweb.org/smartcity/transport"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+     xmlns:dc="http://purl.org/dc/elements/1.1/"
+     xmlns:sct="http://www.semanticweb.org/smartcity/transport#">
+
+    <!-- ============================================================ -->
+    <!--  Ontology Declaration                                         -->
+    <!-- ============================================================ -->
+
+    <owl:Ontology rdf:about="http://www.semanticweb.org/smartcity/transport">
+        <dc:title>Smart City Public Transportation Ontology</dc:title>
+        <dc:description>An ontology for modelling a smart city public transportation network including routes, stops, vehicles, schedules, passengers, disruptions and zones.</dc:description>
+        <dc:creator>Student – Semantic Web and Ontology Engineering</dc:creator>
+        <owl:versionInfo>1.0</owl:versionInfo>
+    </owl:Ontology>
+
+
+    <!-- ============================================================ -->
+    <!--  Classes                                                       -->
+    <!-- ============================================================ -->
+
+    <!-- TransportStop -->
+    <owl:Class rdf:about="sct:TransportStop">
+        <rdfs:label>Transport Stop</rdfs:label>
+        <rdfs:comment>A physical location (bus stop or train station) where passengers board or alight.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Route -->
+    <owl:Class rdf:about="sct:Route">
+        <rdfs:label>Route</rdfs:label>
+        <rdfs:comment>A numbered public transport service that connects an ordered sequence of stops.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Vehicle -->
+    <owl:Class rdf:about="sct:Vehicle">
+        <rdfs:label>Vehicle</rdfs:label>
+        <rdfs:comment>A transport vehicle (bus or train) that operates on a route.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Bus – subclass of Vehicle -->
+    <owl:Class rdf:about="sct:Bus">
+        <rdfs:label>Bus</rdfs:label>
+        <rdfs:subClassOf rdf:resource="sct:Vehicle"/>
+        <rdfs:comment>A road-based public transport vehicle.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Train – subclass of Vehicle -->
+    <owl:Class rdf:about="sct:Train">
+        <rdfs:label>Train</rdfs:label>
+        <rdfs:subClassOf rdf:resource="sct:Vehicle"/>
+        <rdfs:comment>A rail-based public transport vehicle.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Bus and Train are disjoint -->
+    <owl:AllDisjointClasses>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="sct:Bus"/>
+            <rdf:Description rdf:about="sct:Train"/>
+        </owl:members>
+    </owl:AllDisjointClasses>
+
+    <!-- Schedule -->
+    <owl:Class rdf:about="sct:Schedule">
+        <rdfs:label>Schedule</rdfs:label>
+        <rdfs:comment>A timetable entry recording departure and arrival times for a route at a stop.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Passenger -->
+    <owl:Class rdf:about="sct:Passenger">
+        <rdfs:label>Passenger</rdfs:label>
+        <rdfs:comment>A commuter who uses the public transportation network.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Disruption -->
+    <owl:Class rdf:about="sct:Disruption">
+        <rdfs:label>Disruption</rdfs:label>
+        <rdfs:comment>An event (accident, maintenance, weather) that affects one or more routes or stops.</rdfs:comment>
+    </owl:Class>
+
+    <!-- Zone -->
+    <owl:Class rdf:about="sct:Zone">
+        <rdfs:label>Zone</rdfs:label>
+        <rdfs:comment>A geographic fare/administrative zone that groups a set of transport stops.</rdfs:comment>
+    </owl:Class>
+
+
+    <!-- ============================================================ -->
+    <!--  Object Properties                                             -->
+    <!-- ============================================================ -->
+
+    <!-- Route hasStop TransportStop -->
+    <owl:ObjectProperty rdf:about="sct:hasStop">
+        <rdfs:label>has stop</rdfs:label>
+        <rdfs:domain rdf:resource="sct:Route"/>
+        <rdfs:range rdf:resource="sct:TransportStop"/>
+        <rdfs:comment>Links a route to each stop it serves.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- TransportStop isStopOf Route (inverse of hasStop) -->
+    <owl:ObjectProperty rdf:about="sct:isStopOf">
+        <rdfs:label>is stop of</rdfs:label>
+        <owl:inverseOf rdf:resource="sct:hasStop"/>
+        <rdfs:domain rdf:resource="sct:TransportStop"/>
+        <rdfs:range rdf:resource="sct:Route"/>
+    </owl:ObjectProperty>
+
+    <!-- Route operatedBy Vehicle -->
+    <owl:ObjectProperty rdf:about="sct:operatedBy">
+        <rdfs:label>operated by</rdfs:label>
+        <rdfs:domain rdf:resource="sct:Route"/>
+        <rdfs:range rdf:resource="sct:Vehicle"/>
+        <rdfs:comment>Associates a route with the vehicles currently assigned to operate it.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- Vehicle operatesOn Route (inverse of operatedBy) -->
+    <owl:ObjectProperty rdf:about="sct:operatesOn">
+        <rdfs:label>operates on</rdfs:label>
+        <owl:inverseOf rdf:resource="sct:operatedBy"/>
+        <rdfs:domain rdf:resource="sct:Vehicle"/>
+        <rdfs:range rdf:resource="sct:Route"/>
+    </owl:ObjectProperty>
+
+    <!-- Schedule isScheduleFor Route -->
+    <owl:ObjectProperty rdf:about="sct:isScheduleFor">
+        <rdfs:label>is schedule for</rdfs:label>
+        <rdfs:domain rdf:resource="sct:Schedule"/>
+        <rdfs:range rdf:resource="sct:Route"/>
+        <rdfs:comment>Connects a schedule entry to its route.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- Schedule atStop TransportStop -->
+    <owl:ObjectProperty rdf:about="sct:atStop">
+        <rdfs:label>at stop</rdfs:label>
+        <rdfs:domain rdf:resource="sct:Schedule"/>
+        <rdfs:range rdf:resource="sct:TransportStop"/>
+        <rdfs:comment>Identifies which stop a schedule entry applies to.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- Passenger hasJourneyOn Route -->
+    <owl:ObjectProperty rdf:about="sct:hasJourneyOn">
+        <rdfs:label>has journey on</rdfs:label>
+        <rdfs:domain rdf:resource="sct:Passenger"/>
+        <rdfs:range rdf:resource="sct:Route"/>
+        <rdfs:comment>Records that a passenger travels on a particular route.</rdfs:comment>
+    </owl:ObjectProperty>
+
+    <!-- Passenger boardsAt TransportStop -->
+    <owl:ObjectProperty rdf:about="sct:boardsAt">
+        <rdfs:label>boards at</rdfs:label>
+        <rdfs:domain rdf:resource="sct:Passenger"/>
+        <rdfs:range rdf:resource="sct:TransportStop"/>
+    </owl:ObjectProperty>
+
+    <!-- Passenger alightsAt TransportStop -->
+    <owl:ObjectProperty rdf:about="sct:alightsAt">
+        <rdfs:label>alights at</rdfs:label>
+        <rdfs:domain rdf:resource="sct:Passenger"/>
+        <rdfs:range rdf:resource="sct:TransportStop"/>
+    </owl:ObjectProperty>
+
+    <!-- Disruption affects Route -->
+    <owl:ObjectProperty rdf:about="sct:affectsRoute">
+        <rdfs:label>affects route</rdfs:label>
+        <rdfs:domain rdf:resource="sct:Disruption"/>
+        <rdfs:range rdf:resource="sct:Route"/>
+    </owl:ObjectProperty>
+
+    <!-- Disruption affectsStop TransportStop -->
+    <owl:ObjectProperty rdf:about="sct:affectsStop">
+        <rdfs:label>affects stop</rdfs:label>
+        <rdfs:domain rdf:resource="sct:Disruption"/>
+        <rdfs:range rdf:resource="sct:TransportStop"/>
+    </owl:ObjectProperty>
+
+    <!-- TransportStop inZone Zone -->
+    <owl:ObjectProperty rdf:about="sct:inZone">
+        <rdfs:label>in zone</rdfs:label>
+        <rdfs:domain rdf:resource="sct:TransportStop"/>
+        <rdfs:range rdf:resource="sct:Zone"/>
+        <rdfs:comment>Assigns a stop to a fare/geographic zone.</rdfs:comment>
+        <!-- Each stop belongs to exactly one zone -->
+        <rdf:type rdf:resource="owl:FunctionalProperty"/>
+    </owl:ObjectProperty>
+
+    <!-- Route hasAlternativeRoute Route -->
+    <owl:ObjectProperty rdf:about="sct:hasAlternativeRoute">
+        <rdfs:label>has alternative route</rdfs:label>
+        <rdfs:domain rdf:resource="sct:Route"/>
+        <rdfs:range rdf:resource="sct:Route"/>
+        <rdf:type rdf:resource="owl:SymmetricProperty"/>
+        <rdfs:comment>Indicates that two routes can serve as alternatives for each other.</rdfs:comment>
+    </owl:ObjectProperty>
+
+
+    <!-- ============================================================ -->
+    <!--  Data Properties                                               -->
+    <!-- ============================================================ -->
+
+    <!-- TransportStop dataprops -->
+    <owl:DatatypeProperty rdf:about="sct:stopName">
+        <rdfs:domain rdf:resource="sct:TransportStop"/>
+        <rdfs:range rdf:resource="xsd:string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:stopCode">
+        <rdfs:domain rdf:resource="sct:TransportStop"/>
+        <rdfs:range rdf:resource="xsd:string"/>
+        <rdf:type rdf:resource="owl:FunctionalProperty"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:latitude">
+        <rdfs:domain rdf:resource="sct:TransportStop"/>
+        <rdfs:range rdf:resource="xsd:decimal"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:longitude">
+        <rdfs:domain rdf:resource="sct:TransportStop"/>
+        <rdfs:range rdf:resource="xsd:decimal"/>
+    </owl:DatatypeProperty>
+
+    <!-- Route dataprops -->
+    <owl:DatatypeProperty rdf:about="sct:routeNumber">
+        <rdfs:domain rdf:resource="sct:Route"/>
+        <rdfs:range rdf:resource="xsd:string"/>
+        <rdf:type rdf:resource="owl:FunctionalProperty"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:routeName">
+        <rdfs:domain rdf:resource="sct:Route"/>
+        <rdfs:range rdf:resource="xsd:string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:transportMode">
+        <rdfs:domain rdf:resource="sct:Route"/>
+        <rdfs:range rdf:resource="xsd:string"/>
+        <rdfs:comment>e.g. "Bus", "Metro", "Tram"</rdfs:comment>
+    </owl:DatatypeProperty>
+
+    <!-- Vehicle dataprops -->
+    <owl:DatatypeProperty rdf:about="sct:vehicleID">
+        <rdfs:domain rdf:resource="sct:Vehicle"/>
+        <rdfs:range rdf:resource="xsd:string"/>
+        <rdf:type rdf:resource="owl:FunctionalProperty"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:capacity">
+        <rdfs:domain rdf:resource="sct:Vehicle"/>
+        <rdfs:range rdf:resource="xsd:integer"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:isActive">
+        <rdfs:domain rdf:resource="sct:Vehicle"/>
+        <rdfs:range rdf:resource="xsd:boolean"/>
+    </owl:DatatypeProperty>
+
+    <!-- Schedule dataprops -->
+    <owl:DatatypeProperty rdf:about="sct:departureTime">
+        <rdfs:domain rdf:resource="sct:Schedule"/>
+        <rdfs:range rdf:resource="xsd:time"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:arrivalTime">
+        <rdfs:domain rdf:resource="sct:Schedule"/>
+        <rdfs:range rdf:resource="xsd:time"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:serviceDay">
+        <rdfs:domain rdf:resource="sct:Schedule"/>
+        <rdfs:range rdf:resource="xsd:string"/>
+        <rdfs:comment>e.g. "Weekday", "Saturday", "Sunday"</rdfs:comment>
+    </owl:DatatypeProperty>
+
+    <!-- Passenger dataprops -->
+    <owl:DatatypeProperty rdf:about="sct:passengerName">
+        <rdfs:domain rdf:resource="sct:Passenger"/>
+        <rdfs:range rdf:resource="xsd:string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:cardID">
+        <rdfs:domain rdf:resource="sct:Passenger"/>
+        <rdfs:range rdf:resource="xsd:string"/>
+        <rdf:type rdf:resource="owl:FunctionalProperty"/>
+    </owl:DatatypeProperty>
+
+    <!-- Disruption dataprops -->
+    <owl:DatatypeProperty rdf:about="sct:disruptionType">
+        <rdfs:domain rdf:resource="sct:Disruption"/>
+        <rdfs:range rdf:resource="xsd:string"/>
+        <rdfs:comment>e.g. "Accident", "Maintenance", "Weather"</rdfs:comment>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:isActive_disruption">
+        <rdfs:label>isActive (disruption)</rdfs:label>
+        <rdfs:domain rdf:resource="sct:Disruption"/>
+        <rdfs:range rdf:resource="xsd:boolean"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:startTime">
+        <rdfs:domain rdf:resource="sct:Disruption"/>
+        <rdfs:range rdf:resource="xsd:dateTime"/>
+    </owl:DatatypeProperty>
+
+    <!-- Zone dataprops -->
+    <owl:DatatypeProperty rdf:about="sct:zoneName">
+        <rdfs:domain rdf:resource="sct:Zone"/>
+        <rdfs:range rdf:resource="xsd:string"/>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="sct:fareMultiplier">
+        <rdfs:domain rdf:resource="sct:Zone"/>
+        <rdfs:range rdf:resource="xsd:decimal"/>
+    </owl:DatatypeProperty>
+
+
+    <!-- ============================================================ -->
+    <!--  OWL Restrictions                                              -->
+    <!-- ============================================================ -->
+
+    <!-- A Route must have at least 2 stops -->
+    <owl:Class rdf:about="sct:Route">
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="sct:hasStop"/>
+                <owl:minCardinality rdf:datatype="xsd:nonNegativeInteger">2</owl:minCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <!-- A Route must be operated by at least 1 vehicle -->
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="sct:operatedBy"/>
+                <owl:minCardinality rdf:datatype="xsd:nonNegativeInteger">1</owl:minCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <!-- A Schedule must reference exactly one Route -->
+    <owl:Class rdf:about="sct:Schedule">
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="sct:isScheduleFor"/>
+                <owl:cardinality rdf:datatype="xsd:nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <!-- A Schedule must reference exactly one Stop -->
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="sct:atStop"/>
+                <owl:cardinality rdf:datatype="xsd:nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <!-- A Passenger must board at exactly one stop -->
+    <owl:Class rdf:about="sct:Passenger">
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="sct:boardsAt"/>
+                <owl:cardinality rdf:datatype="xsd:nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+
+    <!-- ============================================================ -->
+    <!--  Zones (Individuals)                                           -->
+    <!-- ============================================================ -->
+
+    <sct:Zone rdf:about="sct:Zone_A">
+        <sct:zoneName>Zone A – City Centre</sct:zoneName>
+        <sct:fareMultiplier rdf:datatype="xsd:decimal">1.0</sct:fareMultiplier>
+    </sct:Zone>
+
+    <sct:Zone rdf:about="sct:Zone_B">
+        <sct:zoneName>Zone B – Inner Suburbs</sct:zoneName>
+        <sct:fareMultiplier rdf:datatype="xsd:decimal">1.5</sct:fareMultiplier>
+    </sct:Zone>
+
+    <sct:Zone rdf:about="sct:Zone_C">
+        <sct:zoneName>Zone C – Outer Suburbs</sct:zoneName>
+        <sct:fareMultiplier rdf:datatype="xsd:decimal">2.0</sct:fareMultiplier>
+    </sct:Zone>
+
+
+    <!-- ============================================================ -->
+    <!--  Transport Stops (Individuals)                                 -->
+    <!-- ============================================================ -->
+
+    <sct:TransportStop rdf:about="sct:Stop_Central">
+        <sct:stopName>Central Station</sct:stopName>
+        <sct:stopCode>CTR-01</sct:stopCode>
+        <sct:latitude rdf:datatype="xsd:decimal">51.5074</sct:latitude>
+        <sct:longitude rdf:datatype="xsd:decimal">-0.1278</sct:longitude>
+        <sct:inZone rdf:resource="sct:Zone_A"/>
+    </sct:TransportStop>
+
+    <sct:TransportStop rdf:about="sct:Stop_Northgate">
+        <sct:stopName>Northgate Square</sct:stopName>
+        <sct:stopCode>NTH-02</sct:stopCode>
+        <sct:latitude rdf:datatype="xsd:decimal">51.5200</sct:latitude>
+        <sct:longitude rdf:datatype="xsd:decimal">-0.1350</sct:longitude>
+        <sct:inZone rdf:resource="sct:Zone_A"/>
+    </sct:TransportStop>
+
+    <sct:TransportStop rdf:about="sct:Stop_Riverside">
+        <sct:stopName>Riverside Park</sct:stopName>
+        <sct:stopCode>RVS-03</sct:stopCode>
+        <sct:latitude rdf:datatype="xsd:decimal">51.4900</sct:latitude>
+        <sct:longitude rdf:datatype="xsd:decimal">-0.1100</sct:longitude>
+        <sct:inZone rdf:resource="sct:Zone_B"/>
+    </sct:TransportStop>
+
+    <sct:TransportStop rdf:about="sct:Stop_Westfield">
+        <sct:stopName>Westfield Shopping Centre</sct:stopName>
+        <sct:stopCode>WST-04</sct:stopCode>
+        <sct:latitude rdf:datatype="xsd:decimal">51.5070</sct:latitude>
+        <sct:longitude rdf:datatype="xsd:decimal">-0.2210</sct:longitude>
+        <sct:inZone rdf:resource="sct:Zone_B"/>
+    </sct:TransportStop>
+
+    <sct:TransportStop rdf:about="sct:Stop_AirportTerminal">
+        <sct:stopName>Airport Terminal</sct:stopName>
+        <sct:stopCode>APT-05</sct:stopCode>
+        <sct:latitude rdf:datatype="xsd:decimal">51.4775</sct:latitude>
+        <sct:longitude rdf:datatype="xsd:decimal">-0.4614</sct:longitude>
+        <sct:inZone rdf:resource="sct:Zone_C"/>
+    </sct:TransportStop>
+
+    <sct:TransportStop rdf:about="sct:Stop_University">
+        <sct:stopName>University Campus</sct:stopName>
+        <sct:stopCode>UNI-06</sct:stopCode>
+        <sct:latitude rdf:datatype="xsd:decimal">51.5240</sct:latitude>
+        <sct:longitude rdf:datatype="xsd:decimal">-0.1310</sct:longitude>
+        <sct:inZone rdf:resource="sct:Zone_A"/>
+    </sct:TransportStop>
+
+    <sct:TransportStop rdf:about="sct:Stop_Eastbridge">
+        <sct:stopName>Eastbridge Road</sct:stopName>
+        <sct:stopCode>EST-07</sct:stopCode>
+        <sct:latitude rdf:datatype="xsd:decimal">51.5100</sct:latitude>
+        <sct:longitude rdf:datatype="xsd:decimal">-0.0500</sct:longitude>
+        <sct:inZone rdf:resource="sct:Zone_B"/>
+    </sct:TransportStop>
+
+
+    <!-- ============================================================ -->
+    <!--  Routes (Individuals)                                          -->
+    <!-- ============================================================ -->
+
+    <sct:Route rdf:about="sct:Route_42">
+        <sct:routeNumber>42</sct:routeNumber>
+        <sct:routeName>City Centre to Airport Express</sct:routeName>
+        <sct:transportMode>Bus</sct:transportMode>
+        <sct:hasStop rdf:resource="sct:Stop_Central"/>
+        <sct:hasStop rdf:resource="sct:Stop_Westfield"/>
+        <sct:hasStop rdf:resource="sct:Stop_AirportTerminal"/>
+    </sct:Route>
+
+    <sct:Route rdf:about="sct:Route_7">
+        <sct:routeNumber>7</sct:routeNumber>
+        <sct:routeName>North–South Cross-City</sct:routeName>
+        <sct:transportMode>Bus</sct:transportMode>
+        <sct:hasStop rdf:resource="sct:Stop_University"/>
+        <sct:hasStop rdf:resource="sct:Stop_Northgate"/>
+        <sct:hasStop rdf:resource="sct:Stop_Central"/>
+        <sct:hasStop rdf:resource="sct:Stop_Riverside"/>
+    </sct:Route>
+
+    <sct:Route rdf:about="sct:Route_M1">
+        <sct:routeNumber>M1</sct:routeNumber>
+        <sct:routeName>Metro Line 1 – East–West</sct:routeName>
+        <sct:transportMode>Metro</sct:transportMode>
+        <sct:hasStop rdf:resource="sct:Stop_Eastbridge"/>
+        <sct:hasStop rdf:resource="sct:Stop_Central"/>
+        <sct:hasStop rdf:resource="sct:Stop_Westfield"/>
+        <sct:hasAlternativeRoute rdf:resource="sct:Route_42"/>
+    </sct:Route>
+
+    <sct:Route rdf:about="sct:Route_15">
+        <sct:routeNumber>15</sct:routeNumber>
+        <sct:routeName>University Circular</sct:routeName>
+        <sct:transportMode>Bus</sct:transportMode>
+        <sct:hasStop rdf:resource="sct:Stop_University"/>
+        <sct:hasStop rdf:resource="sct:Stop_Northgate"/>
+        <sct:hasStop rdf:resource="sct:Stop_Eastbridge"/>
+        <sct:hasAlternativeRoute rdf:resource="sct:Route_7"/>
+    </sct:Route>
+
+
+    <!-- ============================================================ -->
+    <!--  Vehicles (Individuals)                                        -->
+    <!-- ============================================================ -->
+
+    <sct:Bus rdf:about="sct:Vehicle_Bus101">
+        <sct:vehicleID>BUS-101</sct:vehicleID>
+        <sct:capacity rdf:datatype="xsd:integer">75</sct:capacity>
+        <sct:isActive rdf:datatype="xsd:boolean">true</sct:isActive>
+        <sct:operatesOn rdf:resource="sct:Route_42"/>
+    </sct:Bus>
+
+    <sct:Bus rdf:about="sct:Vehicle_Bus202">
+        <sct:vehicleID>BUS-202</sct:vehicleID>
+        <sct:capacity rdf:datatype="xsd:integer">75</sct:capacity>
+        <sct:isActive rdf:datatype="xsd:boolean">true</sct:isActive>
+        <sct:operatesOn rdf:resource="sct:Route_7"/>
+    </sct:Bus>
+
+    <sct:Bus rdf:about="sct:Vehicle_Bus303">
+        <sct:vehicleID>BUS-303</sct:vehicleID>
+        <sct:capacity rdf:datatype="xsd:integer">50</sct:capacity>
+        <sct:isActive rdf:datatype="xsd:boolean">true</sct:isActive>
+        <sct:operatesOn rdf:resource="sct:Route_15"/>
+    </sct:Bus>
+
+    <sct:Train rdf:about="sct:Vehicle_Train501">
+        <sct:vehicleID>TRN-501</sct:vehicleID>
+        <sct:capacity rdf:datatype="xsd:integer">300</sct:capacity>
+        <sct:isActive rdf:datatype="xsd:boolean">true</sct:isActive>
+        <sct:operatesOn rdf:resource="sct:Route_M1"/>
+    </sct:Train>
+
+    <sct:Train rdf:about="sct:Vehicle_Train502">
+        <sct:vehicleID>TRN-502</sct:vehicleID>
+        <sct:capacity rdf:datatype="xsd:integer">300</sct:capacity>
+        <sct:isActive rdf:datatype="xsd:boolean">false</sct:isActive>
+        <sct:operatesOn rdf:resource="sct:Route_M1"/>
+    </sct:Train>
+
+    <!-- Link routes to vehicles (inverse direction) -->
+    <sct:Route rdf:about="sct:Route_42">
+        <sct:operatedBy rdf:resource="sct:Vehicle_Bus101"/>
+    </sct:Route>
+    <sct:Route rdf:about="sct:Route_7">
+        <sct:operatedBy rdf:resource="sct:Vehicle_Bus202"/>
+    </sct:Route>
+    <sct:Route rdf:about="sct:Route_M1">
+        <sct:operatedBy rdf:resource="sct:Vehicle_Train501"/>
+        <sct:operatedBy rdf:resource="sct:Vehicle_Train502"/>
+    </sct:Route>
+    <sct:Route rdf:about="sct:Route_15">
+        <sct:operatedBy rdf:resource="sct:Vehicle_Bus303"/>
+    </sct:Route>
+
+
+    <!-- ============================================================ -->
+    <!--  Schedules (Individuals)                                       -->
+    <!-- ============================================================ -->
+
+    <sct:Schedule rdf:about="sct:Sched_42_Central_AM">
+        <sct:isScheduleFor rdf:resource="sct:Route_42"/>
+        <sct:atStop rdf:resource="sct:Stop_Central"/>
+        <sct:departureTime rdf:datatype="xsd:time">08:00:00</sct:departureTime>
+        <sct:arrivalTime rdf:datatype="xsd:time">08:00:00</sct:arrivalTime>
+        <sct:serviceDay>Weekday</sct:serviceDay>
+    </sct:Schedule>
+
+    <sct:Schedule rdf:about="sct:Sched_42_Westfield_AM">
+        <sct:isScheduleFor rdf:resource="sct:Route_42"/>
+        <sct:atStop rdf:resource="sct:Stop_Westfield"/>
+        <sct:departureTime rdf:datatype="xsd:time">08:25:00</sct:departureTime>
+        <sct:arrivalTime rdf:datatype="xsd:time">08:23:00</sct:arrivalTime>
+        <sct:serviceDay>Weekday</sct:serviceDay>
+    </sct:Schedule>
+
+    <sct:Schedule rdf:about="sct:Sched_42_Airport_AM">
+        <sct:isScheduleFor rdf:resource="sct:Route_42"/>
+        <sct:atStop rdf:resource="sct:Stop_AirportTerminal"/>
+        <sct:departureTime rdf:datatype="xsd:time">09:00:00</sct:departureTime>
+        <sct:arrivalTime rdf:datatype="xsd:time">08:58:00</sct:arrivalTime>
+        <sct:serviceDay>Weekday</sct:serviceDay>
+    </sct:Schedule>
+
+    <sct:Schedule rdf:about="sct:Sched_7_Central_AM">
+        <sct:isScheduleFor rdf:resource="sct:Route_7"/>
+        <sct:atStop rdf:resource="sct:Stop_Central"/>
+        <sct:departureTime rdf:datatype="xsd:time">07:30:00</sct:departureTime>
+        <sct:arrivalTime rdf:datatype="xsd:time">07:30:00</sct:arrivalTime>
+        <sct:serviceDay>Weekday</sct:serviceDay>
+    </sct:Schedule>
+
+    <sct:Schedule rdf:about="sct:Sched_M1_Central_AM">
+        <sct:isScheduleFor rdf:resource="sct:Route_M1"/>
+        <sct:atStop rdf:resource="sct:Stop_Central"/>
+        <sct:departureTime rdf:datatype="xsd:time">07:45:00</sct:departureTime>
+        <sct:arrivalTime rdf:datatype="xsd:time">07:43:00</sct:arrivalTime>
+        <sct:serviceDay>Weekday</sct:serviceDay>
+    </sct:Schedule>
+
+    <sct:Schedule rdf:about="sct:Sched_15_University_AM">
+        <sct:isScheduleFor rdf:resource="sct:Route_15"/>
+        <sct:atStop rdf:resource="sct:Stop_University"/>
+        <sct:departureTime rdf:datatype="xsd:time">08:10:00</sct:departureTime>
+        <sct:arrivalTime rdf:datatype="xsd:time">08:10:00</sct:arrivalTime>
+        <sct:serviceDay>Weekday</sct:serviceDay>
+    </sct:Schedule>
+
+
+    <!-- ============================================================ -->
+    <!--  Passengers (Individuals)                                      -->
+    <!-- ============================================================ -->
+
+    <sct:Passenger rdf:about="sct:Passenger_Alice">
+        <sct:passengerName>Alice Johnson</sct:passengerName>
+        <sct:cardID>CARD-0001</sct:cardID>
+        <sct:hasJourneyOn rdf:resource="sct:Route_42"/>
+        <sct:boardsAt rdf:resource="sct:Stop_Central"/>
+        <sct:alightsAt rdf:resource="sct:Stop_AirportTerminal"/>
+    </sct:Passenger>
+
+    <sct:Passenger rdf:about="sct:Passenger_Bob">
+        <sct:passengerName>Bob Smith</sct:passengerName>
+        <sct:cardID>CARD-0002</sct:cardID>
+        <sct:hasJourneyOn rdf:resource="sct:Route_M1"/>
+        <sct:boardsAt rdf:resource="sct:Stop_Eastbridge"/>
+        <sct:alightsAt rdf:resource="sct:Stop_Westfield"/>
+    </sct:Passenger>
+
+    <sct:Passenger rdf:about="sct:Passenger_Carol">
+        <sct:passengerName>Carol Davis</sct:passengerName>
+        <sct:cardID>CARD-0003</sct:cardID>
+        <sct:hasJourneyOn rdf:resource="sct:Route_7"/>
+        <sct:boardsAt rdf:resource="sct:Stop_University"/>
+        <sct:alightsAt rdf:resource="sct:Stop_Riverside"/>
+    </sct:Passenger>
+
+    <sct:Passenger rdf:about="sct:Passenger_Dan">
+        <sct:passengerName>Daniel Lee</sct:passengerName>
+        <sct:cardID>CARD-0004</sct:cardID>
+        <sct:hasJourneyOn rdf:resource="sct:Route_15"/>
+        <sct:boardsAt rdf:resource="sct:Stop_University"/>
+        <sct:alightsAt rdf:resource="sct:Stop_Northgate"/>
+    </sct:Passenger>
+
+    <sct:Passenger rdf:about="sct:Passenger_Eve">
+        <sct:passengerName>Eve Martinez</sct:passengerName>
+        <sct:cardID>CARD-0005</sct:cardID>
+        <sct:hasJourneyOn rdf:resource="sct:Route_M1"/>
+        <sct:boardsAt rdf:resource="sct:Stop_Central"/>
+        <sct:alightsAt rdf:resource="sct:Stop_Eastbridge"/>
+    </sct:Passenger>
+
+
+    <!-- ============================================================ -->
+    <!--  Disruptions (Individuals)                                     -->
+    <!-- ============================================================ -->
+
+    <sct:Disruption rdf:about="sct:Disruption_M1_Fault">
+        <sct:disruptionType>Technical Fault</sct:disruptionType>
+        <sct:isActive_disruption rdf:datatype="xsd:boolean">true</sct:isActive_disruption>
+        <sct:startTime rdf:datatype="xsd:dateTime">2026-02-23T06:30:00</sct:startTime>
+        <sct:affectsRoute rdf:resource="sct:Route_M1"/>
+        <sct:affectsStop rdf:resource="sct:Stop_Central"/>
+    </sct:Disruption>
+
+    <sct:Disruption rdf:about="sct:Disruption_Westfield_Roadworks">
+        <sct:disruptionType>Maintenance</sct:disruptionType>
+        <sct:isActive_disruption rdf:datatype="xsd:boolean">false</sct:isActive_disruption>
+        <sct:startTime rdf:datatype="xsd:dateTime">2026-02-20T09:00:00</sct:startTime>
+        <sct:affectsRoute rdf:resource="sct:Route_42"/>
+        <sct:affectsStop rdf:resource="sct:Stop_Westfield"/>
+    </sct:Disruption>
+
+</rdf:RDF>
